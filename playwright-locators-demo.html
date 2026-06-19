@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Playwright Locators Practice Site</title>
+<style>
+  :root {
+    --bg: #f9f8f6;
+    --panel: #ffffff;
+    --border: #e4e2da;
+    --text: #2c2c2a;
+    --muted: #6e6c65;
+    --accent: #534ab7;
+    --accent-light: #eeedfe;
+    --teal: #0f6e56;
+    --teal-light: #e1f5ee;
+    --coral: #993c1d;
+    --coral-light: #faece7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header .brand { font-weight: 600; font-size: 16px; cursor: pointer; }
+  header .brand span { color: var(--accent); }
+  header nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    margin-left: 4px;
+    cursor: pointer;
+  }
+  header nav a:hover { color: var(--text); }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 24px 60px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
+  p.lead { color: var(--muted); font-size: 14px; margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .card {
+    display: block;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.15s, transform 0.1s;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .card .tag {
+    display: inline-block;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 10.5px;
+    background: var(--accent-light);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .card h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+  .card p { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.5; }
+  .backlink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    margin-bottom: 20px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+  }
+  .backlink:hover { color: var(--text); }
+  .section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  .section .tag {
+    display: inline-block;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 11px;
+    background: var(--teal-light);
+    color: var(--teal);
+    padding: 3px 9px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+  }
+  .section code.snippet {
+    display: block;
+    background: #1e1e1c;
+    color: #d4d4d4;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 12.5px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-top: 14px;
+    overflow-x: auto;
+    line-height: 1.6;
+    white-space: pre;
+  }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .row label { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  input[type=text], input[type=email], input[type=password] {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+  button.demo-btn {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button.demo-btn:hover { background: var(--bg); }
+  ul.plain { list-style: none; padding: 0; margin: 0; }
+  ul.plain li { padding: 8px 0; font-size: 14px; border-bottom: 1px solid var(--border); }
+  ul.plain li:last-child { border-bottom: none; }
+  .card-li { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .card-li:last-child { border-bottom: none; }
+  .stepper { display: flex; gap: 6px; margin-top: 24px; flex-wrap: wrap; }
+  .stepper a {
+    flex: 1;
+    min-width: 60px;
+    text-align: center;
+    padding: 10px 4px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    background: var(--panel);
+  }
+  .stepper a.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .stepper a:hover { border-color: var(--accent); color: var(--accent); }
+  .when-to-use {
+    background: var(--coral-light);
+    color: var(--coral);
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-top: 14px;
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" onclick="showPage('home')">locator<span>practice</span>.dev</div>
+  <nav><a onclick="showPage('home')">Home</a></nav>
+</header>
+
+<main>
+
+  <section class="page active" id="page-home">
+    <h1>Playwright locator strategies</h1>
+    <p class="lead">Click a strategy below to open a page with a real element to practice on. Each page shows the locator code, the matching element, and when to use it.</p>
+
+    <div class="grid">
+      <button class="card" onclick="showPage('role')">
+        <span class="tag">getByRole()</span>
+        <h3>By role</h3>
+        <p>Locate by accessibility role &amp; name — button, checkbox, heading.</p>
+      </button>
+
+      <button class="card" onclick="showPage('label')">
+        <span class="tag">getByLabel()</span>
+        <h3>By label</h3>
+        <p>Locate a form control by its associated label text.</p>
+      </button>
+
+      <button class="card" onclick="showPage('placeholder')">
+        <span class="tag">getByPlaceholder()</span>
+        <h3>By placeholder</h3>
+        <p>Locate an input by its placeholder hint text.</p>
+      </button>
+
+      <button class="card" onclick="showPage('text')">
+        <span class="tag">getByText()</span>
+        <h3>By text</h3>
+        <p>Locate non-interactive elements by visible text content.</p>
+      </button>
+
+      <button class="card" onclick="showPage('alt')">
+        <span class="tag">getByAltText()</span>
+        <h3>By alt text</h3>
+        <p>Locate an image by its alt attribute.</p>
+      </button>
+
+      <button class="card" onclick="showPage('title')">
+        <span class="tag">getByTitle()</span>
+        <h3>By title</h3>
+        <p>Locate an element by its title attribute.</p>
+      </button>
+
+      <button class="card" onclick="showPage('testid')">
+        <span class="tag">getByTestId()</span>
+        <h3>By test id</h3>
+        <p>Locate using a dedicated data-testid attribute.</p>
+      </button>
+
+      <button class="card" onclick="showPage('filtering')">
+        <span class="tag">.filter()</span>
+        <h3>Filtering locators</h3>
+        <p>Narrow a list locator by text or by a child element.</p>
+      </button>
+
+      <button class="card" onclick="showPage('lists')">
+        <span class="tag">.nth() / .first()</span>
+        <h3>Working with lists</h3>
+        <p>Count items, assert all text, get a specific item.</p>
+      </button>
+
+      <button class="card" onclick="showPage('cssxpath')">
+        <span class="tag">page.locator()</span>
+        <h3>CSS / XPath</h3>
+        <p>The escape hatch — not recommended, but here to compare.</p>
+      </button>
+    </div>
+  </section>
+
+  <section class="page" id="page-role">
+    <button class="backlink" onclick="showPage('home')">&larr; All strategies</button>
+    <h1>Locate by role</h1>
+    <p class="lead">page.getByRole() reflects how users and assistive technology perceive the page — whether something is a button, checkbox, or heading.</p>
+    <div class="section">
+      <span class="tag">try it on this element</span>
+      <h3 style="margin-top:0">Sign up</h3>
+      <div class="row"><label><input type="checkbox" /> Subscribe</label></div>
+      <button class="demo-btn">Submit</button>
+      <code class="snippet">await expect(page.getByRole('heading', { name: 'Sign up' })).toBeVisible();
+await page.getByRole('checkbox', { name: 'Subscribe' }).check();
+await page.getByRole('button', { name: /submit/i }).click();</code>
+      <div class="when-to-use">Recommended as the default locator — closest to how real users and screen readers perceive the page.</div>
+    </div>
+  </section>
+
+  <section class="page" id="page-label">
+    <button class="backlink" onclick="showPage('home')">&larr; All strategies</button>
+    <h1>Locate by label</h1>
+    <p class="lead">Most form controls have a dedicated label that can be used to interact with the form using page.getByLabel().</p>
+    <div class="section">
+      <span class="tag">try it on this element</span>
+      <label style="font-size:14px;color:var(--muted)">Password <input type="password" style="margin-left:8px" /></label>
+      <code class="snippet">await page.getByLabel('Password').fill('secret');</code>
+      <div class="when-to-use">Use this locator whenever you are locating form fields with visible labels.</div>
+    </div>
+  </section>
+
+  <section class="page" id="page-placeholder">
+    <button class="backlink" onclick="showPage('home')">&larr; All strategies</button>
+    <h1>Locate by placeholder</h1>
+    <p class="lead">Inputs may have a placeholder attribute hinting at expected input. Use page.getByPlaceholder() to find them.</p>
+    <div class="section">
+      <span class="tag">try it on this element</span>
+      <input type="email" placeholder="name@example.com" style="width:240px" />
+      <code class="snippet">await page
+  .getByPlaceholder('name@example.com')
+  .fill('playwright@microsoft.com');</code>
+      <div class="when-to-use">Use this when a form field has no visible label but does have a placeholder.</div>
+    </div>
+  </section>
+
+  <section class="page" id="page-text">
+    <button class="backlink" onclick="showPage('home')">&larr; All strategies</button>
+    <h1>Locate by text</h1>
+    <p class="lead">Find an element by the text it contains, matching by substring, exact string, or regular expression with page.getByText().</p>
+    <div class="section">
+      <span class="tag">try it on this element</span>
+      <span>Welcome, John</span>
+      <code class="snippet">await expect(page.getByText('Welcome, John')).toBeVisible();
+
+await expect(page.getByText('Welcome, John', { exact: true })).toBeVisible();
+
+await expect(page.getByText(/welcome, [A-Za-z]+$/i)).toBeVisible();</code>
+      <div class="when-to-use">Best for non-interactive elements like div, span, p. For interactive elements (button, a, input) prefer getByRole().</div>
+    </div>
+  </section>
+
+  <section class="page" id="page-alt">
+    <button class="backlink" onclick="showPage('home')">&larr; All strategies</button>
+    <h1>Locate by alt text</h1>
+    <p class="lead">All images should have an alt attribute describing them. Use page.getByAltText() to locate by that text alternative.</p>
+    <div class="section">
+      <span class="tag">try it on this element</span>
+      <img alt="playwright logo" src="https://playwright.dev/img/playwright-logo.svg" width="60" />
+      <code class="snippet">await page.getByAltText('playwright logo').click();</code>
+      <div class="when-to-use">Use this when your element supports alt text, such as img and area elements.</div>
+    </div>
+  </section>
+
+  <section class="page" id="page-title">
+    <button class="backlink" onclick="showPage('home')">&larr; All strategies</button>
+    <h1>Locate by title</h1>
+    <p class="lead">Locate an element with a matching title attribute using page.getByTitle().</p>
+    <div class="section">
+      <span class="tag">try it on this element</span>
+      <span title="Issues count">25 issues</span>
+      <code class="snippet">await expect(page.getByTitle('Issues count')).toHaveText('25 issues');</code>
+      <div class="when-to-use">Use this when your element has a title attribute available to match against.</div>
+    </div>
+  </section>
+
+  <section class="page" id="page-testid">
+    <button class="backlink" onclick="showPage('home')">&larr; All strategies</button>
+    <h1>Locate by test id</h1>
+    <p class="lead">Testing by test ids is the most resilient way to test, since it survives text or role changes. Use page.getByTestId().</p>
+    <div class="section">
+      <span class="tag">try it on this element</span>
+      <button class="demo-btn" data-testid="directions">Itinéraire</button>
+      <code class="snippet">await page.getByTestId('directions').click();</code>
+      <div class="when-to-use">Use when role/text locators are not viable, or when your team follows a test-id-first testing methodology.</div>
+    </div>
+  </section>
+
+  <section class="page" id="page-filtering">
+    <button class="backlink" onclick="showPage('home')">&larr; All strategies</button>
+    <h1>Filtering locators</h1>
+    <p class="lead">Use locator.filter() to narrow down a locator by text or by a contained child element — useful for picking one item out of a repeated list.</p>
+    <div class="section">
+      <span class="tag">try it on this element</span>
+      <ul class="plain">
+        <li class="card-li"><span><strong style="font-weight:600">Product 1</strong></span><button class="demo-btn">Add to cart</button></li>
+        <li class="card-li"><span><strong style="font-weight:600">Product 2</strong></span><button class="demo-btn">Add to cart</button></li>
+      </ul>
+      <code class="snippet">await page
+  .getByRole('listitem')
+  .filter({ hasText: 'Product 2' })
+  .getByRole('button', { name: 'Add to cart' })
+  .click();</code>
+      <div class="when-to-use">Use this when several elements look identical and you need to pick the one related to specific text or a specific child.</div>
+    </div>
+  </section>
+
+  <section class="page" id="page-lists">
+    <button class="backlink" onclick="showPage('home')">&larr; All strategies</button>
+    <h1>Working with lists</h1>
+    <p class="lead">Locators can be asserted for count, full text content, or narrowed to a specific item using first(), last(), or nth().</p>
+    <div class="section">
+      <span class="tag">try it on this element</span>
+      <ul class="plain">
+        <li>apple</li>
+        <li>banana</li>
+        <li>orange</li>
+      </ul>
+      <code class="snippet">await expect(page.getByRole('listitem')).toHaveCount(3);
+
+await expect(page.getByRole('listitem'))
+  .toHaveText(['apple', 'banana', 'orange']);
+
+await page.getByText('orange').click();
+
+const banana = page.getByRole('listitem').nth(1);</code>
+      <div class="when-to-use">nth() is discouraged as a first choice — page changes can shift order. Prefer a locator that's uniquely identifying.</div>
+    </div>
+  </section>
+
+  <section class="page" id="page-cssxpath">
+    <button class="backlink" onclick="showPage('home')">&larr; All strategies</button>
+    <h1>Locate by CSS or XPath</h1>
+    <p class="lead">If you absolutely must, page.locator() accepts raw CSS or XPath selectors. Playwright auto-detects which one you're using.</p>
+    <div class="section">
+      <span class="tag">try it on this element</span>
+      <button class="demo-btn legacy-btn">Legacy button</button>
+      <code class="snippet">await page.locator('css=button').click();
+await page.locator('xpath=//button').click();
+
+await page.locator('button').click();
+await page.locator('//button').click();</code>
+      <div class="when-to-use">Not recommended — CSS/XPath ties tests to DOM structure, which breaks easily. Prefer role, label, or test-id locators.</div>
+    </div>
+  </section>
+
+  <div class="stepper" id="stepperBar"></div>
+
+</main>
+
+<script>
+  var STEPS = [
+    { id: 'home', label: 'Home' },
+    { id: 'role', label: 'Role' },
+    { id: 'label', label: 'Label' },
+    { id: 'placeholder', label: 'Placeholder' },
+    { id: 'text', label: 'Text' },
+    { id: 'alt', label: 'Alt' },
+    { id: 'title', label: 'Title' },
+    { id: 'testid', label: 'TestId' },
+    { id: 'filtering', label: 'Filter' },
+    { id: 'lists', label: 'Lists' },
+    { id: 'cssxpath', label: 'CSS/XPath' }
+  ];
+
+  function buildStepper(activeId) {
+    var bar = document.getElementById('stepperBar');
+    bar.innerHTML = '';
+    STEPS.forEach(function(s) {
+      var a = document.createElement('a');
+      a.textContent = s.label;
+      a.className = (s.id === activeId) ? 'active' : '';
+      a.onclick = function() { showPage(s.id); };
+      bar.appendChild(a);
+    });
+  }
+
+  function showPage(id) {
+    var pages = document.querySelectorAll('.page');
+    for (var i = 0; i < pages.length; i++) {
+      pages[i].classList.remove('active');
+    }
+    var target = document.getElementById('page-' + id);
+    if (target) target.classList.add('active');
+    buildStepper(id);
+    window.scrollTo(0, 0);
+  }
+
+  buildStepper('home');
+</script>
+
+</body>
+</html>
